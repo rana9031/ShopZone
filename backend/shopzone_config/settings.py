@@ -91,7 +91,10 @@ DATABASES = {
         'HOST': os.getenv('DB_HOST', '127.0.0.1'),
         'PORT': os.getenv('DB_PORT', '3306'),
         'OPTIONS': {
-            'charset': 'utf8mb4',
+               'charset': 'utf8mb4',
+               'ssl': {
+                      'ca': str(BASE_DIR / 'isrgrootx1.pem'),
+                },
         },
     }
 }
