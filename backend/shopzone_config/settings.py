@@ -14,11 +14,11 @@ load_dotenv(BASE_DIR / ".env")
 
 
 # Security
-SECRET_KEY = os.getenv('c)77usewk!&w6ute-#j#=cc%%#c19)mjw9gg97dqdnxqqi2(t2')
+SECRET_KEY = os.getenv('u1uyd&$xg=c8v$al+!&5v*7bj885-uldb)gp2^f%7gr8^7rlzk')
 
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['shopzone-v6mn.onrender.com', 'localhost', '127.0.0.1']
 
 
 # Application definition
