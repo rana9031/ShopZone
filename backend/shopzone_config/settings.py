@@ -14,7 +14,8 @@ load_dotenv(BASE_DIR / ".env")
 
 
 # Security
-SECRET_KEY = os.getenv('u1uyd&$xg=c8v$al+!&5v*7bj885-uldb)gp2^f%7gr8^7rlzk')
+# SECRET_KEY = os.getenv('u1uyd&$xg=c8v$al+!&5v*7bj885-uldb)gp2^f%7gr8^7rlzk')
+SECRET_KEY = os.getenv('SECRET_KEY')
 
 DEBUG = False
 
@@ -82,6 +83,7 @@ WSGI_APPLICATION = 'shopzone_config.wsgi.application'
 
 
 # Database
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
@@ -91,13 +93,17 @@ DATABASES = {
         'HOST': os.getenv('DB_HOST', '127.0.0.1'),
         'PORT': os.getenv('DB_PORT', '3306'),
         'OPTIONS': {
-               'charset': 'utf8mb4',
-               'ssl': {
-                      'ca': str(BASE_DIR / 'isrgrootx1.pem'),
-                },
+            'charset': 'utf8mb4',
         },
     }
 }
+
+# TiDB SSL only on Render / remote database
+if DATABASES['default']['HOST'] != '127.0.0.1':
+    DATABASES['default']['OPTIONS']['ssl'] = {
+        'ca': str(BASE_DIR / 'isrgrootx1.pem'),
+    }
+
 
 
 # Password validation
