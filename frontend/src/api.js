@@ -1,5 +1,8 @@
-
-const API_BASE_URL = "http://localhost:8000/api";
+const API_BASE_URL =
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1"
+    ? "http://localhost:8000/api"
+    : "https://shopzone-v6mn.onrender.com/api";
 
 async function apiRequest(endpoint, options = {}) {
   const method = (options.method || "GET").toUpperCase();
