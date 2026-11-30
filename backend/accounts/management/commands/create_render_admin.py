@@ -1,5 +1,6 @@
 
 import os
+
 from django.core.management.base import BaseCommand, CommandError
 from django.contrib.auth import get_user_model
 
@@ -15,7 +16,9 @@ class Command(BaseCommand):
         password = os.getenv("DJANGO_SUPERUSER_PASSWORD")
 
         if not all([username, email, password]):
-            raise CommandError("Superuser environment variables are missing.")
+            raise CommandError(
+                "Superuser environment variables are missing."
+            )
 
         user, created = User.objects.get_or_create(
             username=username,
@@ -28,9 +31,11 @@ class Command(BaseCommand):
         user.set_password(password)
         user.save()
 
-        self.stdout.write(
-            self.style.SUCCESS(
-                "Render superuser created successfully."
-                if created else "Render superuser updated successfully."
+        if created:
+            self.stdout.write(
+                self.style.SUCCESS("Render superuser created successfully.")
             )
-        )
+        else:
+            self.stdout.write(
+                self.style.SUCCESS("Render superuser updated successfully.")
+            )
