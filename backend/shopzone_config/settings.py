@@ -154,6 +154,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:5176",
     "http://localhost:5177",
     'http://localhost:5174',
+    "https://shopzone-1-y7fs.onrender.com",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
