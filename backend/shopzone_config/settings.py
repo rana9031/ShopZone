@@ -35,6 +35,7 @@ INSTALLED_APPS = [
 
     # Third Party Apps
     'rest_framework',
+    'rest_framework.authtoken',
     'django_filters',
     'corsheaders',
 
@@ -207,4 +208,11 @@ STORAGES = {
     "staticfiles": {
     "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
+}
+
+# REST Framework Authentication
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+    ],
 }

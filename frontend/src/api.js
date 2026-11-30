@@ -5,32 +5,23 @@ const API_BASE_URL =
     ? "http://localhost:8000/api"
     : "https://shopzone-v6mn.onrender.com/api";
 
-async function apiRequest(endpoint, options = {}) {
-  const method = (options.method || "GET").toUpperCase();
+const TOKEN_KEY = "shopzone_token";
 
+async function apiRequest(endpoint, options = {}) {
   const headers = {
     "Content-Type": "application/json",
     ...options.headers,
   };
 
-  // CSRF Token
-  if (["POST", "PATCH", "PUT", "DELETE"].includes(method)) {
-    const csrfResponse = await fetch(`${API_BASE_URL}/csrf/`, {
-      credentials: "include",
-    });
+  const token = localStorage.getItem(TOKEN_KEY);
 
-    const csrfData = await csrfResponse.json();
-
-    if (!csrfResponse.ok || !csrfData.csrfToken) {
-      throw new Error("Unable to get CSRF token");
-    }
-
-    headers["X-CSRFToken"] = csrfData.csrfToken;
+  if (token) {
+    headers.Authorization = `Token ${token}`;
   }
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
-    credentials: "include",
+    credentials: "omit",
     headers,
   });
 
@@ -65,17 +56,29 @@ export async function registerUser(userData) {
 
 // Login
 export async function loginUser(userData) {
-  return apiRequest("/accounts/login/", {
+  localStorage.removeItem(TOKEN_KEY);
+
+  const data = await apiRequest("/accounts/login/", {
     method: "POST",
     body: JSON.stringify(userData),
   });
+
+  if (data.token) {
+    localStorage.setItem(TOKEN_KEY, data.token);
+  }
+
+  return data;
 }
 
 // Logout
 export async function logoutUser() {
-  return apiRequest("/accounts/logout/", {
-    method: "POST",
-  });
+  try {
+    return await apiRequest("/accounts/logout/", {
+      method: "POST",
+    });
+  } finally {
+    localStorage.removeItem(TOKEN_KEY);
+  }
 }
 
 // Current User
@@ -181,11 +184,19 @@ export async function cancelOrder(orderId) {
 
 // Download Order Invoice PDF
 export async function downloadInvoice(orderId) {
+  const headers = {};
+  const token = localStorage.getItem(TOKEN_KEY);
+
+  if (token) {
+    headers.Authorization = `Token ${token}`;
+  }
+
   const response = await fetch(
     `${API_BASE_URL}/orders/invoice/${orderId}/`,
     {
       method: "GET",
-      credentials: "include",
+      credentials: "omit",
+      headers,
     }
   );
 

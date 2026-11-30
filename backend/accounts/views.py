@@ -1,10 +1,10 @@
 
 from django.contrib.auth import login, logout
-
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
+from rest_framework.authtoken.models import Token
 
 from .serializers import RegisterSerializer, LoginSerializer
 
@@ -34,11 +34,12 @@ class LoginView(APIView):
         serializer = LoginSerializer(data=request.data)
 
         if serializer.is_valid():
-            user = serializer.validated_data['user']
-            login(request, user)
+            user = serializer.validated_data["user"]
+            token, created = Token.objects.get_or_create(user=user)
 
             return Response({
                 "message": "Login successful!",
+                "token": token.key,
                 "user": {
                     "id": user.id,
                     "username": user.username,
@@ -53,11 +54,10 @@ class LoginView(APIView):
 
 
 class LogoutView(APIView):
-    authentication_classes = []
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        logout(request._request)
+        Token.objects.filter(user=request.user).delete()
 
         return Response(
             {"message": "Logout successful!"},
