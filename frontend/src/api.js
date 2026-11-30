@@ -1,3 +1,4 @@
+
 const API_BASE_URL =
   window.location.hostname === "localhost" ||
   window.location.hostname === "127.0.0.1"
@@ -12,19 +13,19 @@ async function apiRequest(endpoint, options = {}) {
     ...options.headers,
   };
 
+  // CSRF Token
   if (["POST", "PATCH", "PUT", "DELETE"].includes(method)) {
-    await fetch(`${API_BASE_URL}/csrf/`, {
+    const csrfResponse = await fetch(`${API_BASE_URL}/csrf/`, {
       credentials: "include",
     });
 
-    const csrfToken = document.cookie
-      .split("; ")
-      .find((row) => row.startsWith("csrftoken="))
-      ?.split("=")[1];
+    const csrfData = await csrfResponse.json();
 
-    if (csrfToken) {
-      headers["X-CSRFToken"] = decodeURIComponent(csrfToken);
+    if (!csrfResponse.ok || !csrfData.csrfToken) {
+      throw new Error("Unable to get CSRF token");
     }
+
+    headers["X-CSRFToken"] = csrfData.csrfToken;
   }
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {

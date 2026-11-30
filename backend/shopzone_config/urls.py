@@ -1,11 +1,18 @@
+
 from django.contrib import admin
 from django.urls import path, include
 from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django.middleware.csrf import get_token
+
 
 @ensure_csrf_cookie
 def csrf_token(request):
-    return JsonResponse({"message": "CSRF cookie set"})
+    return JsonResponse({
+        "message": "CSRF cookie set",
+        "csrfToken": get_token(request)
+    })
+
 
 urlpatterns = [
     path("admin/", admin.site.urls),
